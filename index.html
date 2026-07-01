@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hueman - Smart Fashion Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .compliment-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .compliment-card.good {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .compliment-card.excellent {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .compliment-text {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .compliment-emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .score-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-value {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-label {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .compatibility-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .compatibility-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .compatibility-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .compatibility-bar {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .compatibility-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: width 1s ease;
+        }
+
+        .compatibility-fill.low {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .compatibility-fill.medium {
+            background: linear-gradient(90deg, #fbc2eb 0%, #a6c1ee 100%);
+        }
+
+        .compatibility-fill.high {
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .outfit-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .outfit-item-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .outfit-item-card .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .outfit-item-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .outfit-item-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .advice-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .advice-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .advice-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .advice-card li {
+            padding: 10px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .about-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .about-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .about-section p {
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Hueman</h1>
+            <p>Your Smart Fashion Assistant with AI-Powered Recommendations</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <!-- Personal Info Section -->
+                <div class="section-title">👤 Personal Information</div>
+                
+                <div class="input-group">
+                    <label for="skintone">Your Skin Tone:</label>
+                    <select id="skintone">
+                        <option value="">Select your skin tone...</option>
+                        <option value="fair">Fair</option>
+                        <option value="light">Light</option>
+                        <option value="medium">Medium</option>
+                        <option value="olive">Olive</option>
+                        <option value="tan">Tan</option>
+                        <option value="dark">Dark</option>
+                        <option value="deep">Deep</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="occasion">Select Occasion:</label>
+                    <select id="occasion">
+                        <option value="">Choose an occasion...</option>
+                        <option value="casual">Casual Day Out</option>
+                        <option value="formal">Formal Event</option>
+                        <option value="party">Party/Night Out</option>
+                        <option value="business">Business Meeting</option>
+                        <option value="sports">Sports/Gym</option>
+                        <option value="date">Date Night</option>
+                    </select>
+                </div>
+
+                <!-- Shirt Section -->
+                <div class="section-title">👕 Shirt Selection</div>
+                
+                <div class="input-group">
+                    <label for="shirt">Shirt Type:</label>
+                    <select id="shirt">
+                        <option value="">Choose shirt type...</option>
+                        <option value="tshirt">T-Shirt</option>
+                        <option value="polo">Polo Shirt</option>
+                        <option value="formal-shirt">Formal Shirt</option>
+                        <option value="casual-shirt">Casual Shirt</option>
+                        <option value="hoodie">Hoodie</option>
+                        <option value="sweater">Sweater</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="shirt-color">Shirt Color:</label>
+                    <select id="shirt-color">
+                        <option value="">Choose shirt color...</option>
+                        <option value="white">White</option>
+                        <option value="black">Black</option>
+                        <option value="blue">Blue</option>
+                        <option value="navy">Navy Blue</option>
+                        <option value="gray">Gray</option>
+                        <option value="red">Red</option>
+                        <option value="green">Green</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="pink">Pink</option>
+                        <option value="brown">Brown</option>
+                    </select>
+                </div>
+
+                <!-- Pant Section -->
+                <div class="section-title">👖 Pant Selection</div>
+                
+                <div class="input-group">
+                    <label for="pant">Pant Type:</label>
+                    <select id="pant">
+                        <option value="">Choose pant type...</option>
+                        <option value="jeans">Jeans</option>
+                        <option value="chinos">Chinos</option>
+                        <option value="trousers">Formal Trousers</option>
+                        <option value="cargo">Cargo Pants</option>
+                        <option value="shorts">Shorts</option>
+                        <option value="track-pants">Track Pants</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="pant-color">Pant Color:</label>
+                    <select id="pant-color">
+                        <option value="">Choose pant color...</option>
+                        <option value="black">Black</option>
+                        <option value="blue">Blue</option>
+                        <option value="navy">Navy</option>
+                        <option value="gray">Gray</option>
+                        <option value="brown">Brown</option>
+                        <option value="beige">Beige</option>
+                        <option value="khaki">Khaki</option>
+                        <option value="white">White</option>
+                    </select>
+                </div>
+
+                <!-- Shoes Section -->
+                <div class="section-title">👟 Shoes Selection</div>
+                
+                <div class="input-group">
+                    <label for="shoes">Shoes Type:</label>
+                    <select id="shoes">
+                        <option value="">Choose shoes type...</option>
+                        <option value="sneakers">Sneakers</option>
+                        <option value="formal-shoes">Formal Shoes</option>
+                        <option value="loafers">Loafers</option>
+                        <option value="boots">Boots</option>
+                        <option value="sandals">Sandals</option>
+                        <option value="sports-shoes">Sports Shoes</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="shoes-color">Shoes Color:</label>
+                    <select id="shoes-color">
+                        <option value="">Choose shoes color...</option>
+                        <option value="black">Black</option>
+                        <option value="white">White</option>
+                        <option value="brown">Brown</option>
+                        <option value="navy">Navy</option>
+                        <option value="gray">Gray</option>
+                        <option value="tan">Tan</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="generateOutfit()">✨ Get Fashion Analysis</button>
+            </div>
+
+            <div class="results" id="results">
+                <div class="compliment-card" id="compliment">
+                    <div class="compliment-emoji" id="emoji">😊</div>
+                    <div class="compliment-text" id="compliment-text">Great choice!</div>
+                    <p id="compliment-desc">Your fashion sense is on point!</p>
+                </div>
+
+                <div class="score-card">
+                    <div class="score-value" id="score">0</div>
+                    <div class="score-label">Overall Fashion Score</div>
+                </div>
+
+                <div class="section-title">🎯 Compatibility Analysis</div>
+                <div class="compatibility-section">
+                    <div class="compatibility-card">
+                        <h4>Shirt-Pant Match</h4>
+                        <div class="compatibility-bar">
+                            <div class="compatibility-fill" id="shirt-pant-compat" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                    <div class="compatibility-card">
+                        <h4>Pant-Shoes Match</h4>
+                        <div class="compatibility-bar">
+                            <div class="compatibility-fill" id="pant-shoes-compat" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                    <div class="compatibility-card">
+                        <h4>Color Harmony</h4>
+                        <div class="compatibility-bar">
+                            <div class="compatibility-fill" id="color-harmony" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                    <div class="compatibility-card">
+                        <h4>Skin Tone Match</h4>
+                        <div class="compatibility-bar">
+                            <div class="compatibility-fill" id="skintone-compat" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">👔 Your Outfit</div>
+                <div class="outfit-display">
+                    <div class="outfit-item-card">
+                        <div class="icon">👕</div>
+                        <h4>Shirt</h4>
+                        <p id="display-shirt">-</p>
+                    </div>
+                    <div class="outfit-item-card">
+                        <div class="icon">👖</div>
+                        <h4>Pant</h4>
+                        <p id="display-pant">-</p>
+                    </div>
+                    <div class="outfit-item-card">
+                        <div class="icon">👟</div>
+                        <h4>Shoes</h4>
+                        <p id="display-shoes">-</p>
+                    </div>
+                </div>
+
+                <div class="advice-card">
+                    <h3>💡 Fashion Advice & Tips</h3>
+                    <ul id="advice-list"></ul>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>About This Project</h2>
+                <p><strong>Hueman: Smart Fashion Assistant</strong></p>
+                <p><strong>Developed By:</strong> Vasudev Rawat, Ahaan Jhingran & Ketan Sharma</p>
+                <p>Built using Visual Studio Code with AI-assisted development. This project demonstrates how traditional backend logic (C) can be adapted into modern web applications.</p>
+                <p><strong>Languages Used:</strong> HTML, CSS, JavaScript (Frontend) + C (Backend logic reference)</p>
+                <p><strong>AI Support:</strong> Developed with guidance from AI tools to ensure clean logic, smooth integration, and academic clarity.</p>
+                <p>The fashion assistant calculates style scores, compatibility ratings, and provides outfit recommendations using decision-making logic originally conceptualized in C, then implemented in JavaScript for web interactivity.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // C-style logic adapted to JavaScript
+        
+        function calculateShirtPantCompatibility(shirtType, shirtColor, pantType, pantColor, occasion) {
+            let compat = 50;
+            
+            // Formal combinations
+            if ((shirtType === 'formal-shirt' && pantType === 'trousers') ||
+                (shirtType === 'formal-shirt' && pantType === 'chinos')) {
+                compat += 30;
+            }
+            
+            // Casual combinations
+            if ((shirtType === 'tshirt' && pantType === 'jeans') ||
+                (shirtType === 'polo' && pantType === 'chinos')) {
+                compat += 25;
+            }
+            
+            // Color matching
+            if (shirtColor === 'white' && (pantColor === 'black' || pantColor === 'navy' || pantColor === 'gray')) compat += 15;
+            if (shirtColor === 'blue' && (pantColor === 'black' || pantColor === 'khaki' || pantColor === 'beige')) compat += 15;
+            if (shirtColor === 'black' && (pantColor === 'black' || pantColor === 'gray')) compat += 10;
+            
+            return Math.min(compat, 100);
+        }
+        
+        function calculatePantShoesCompatibility(pantType, pantColor, shoesType, shoesColor) {
+            let compat = 50;
+            
+            // Formal matching
+            if (pantType === 'trousers' && shoesType === 'formal-shoes') compat += 30;
+            if (pantType === 'chinos' && (shoesType === 'loafers' || shoesType === 'formal-shoes')) compat += 25;
+            
+            // Casual matching
+            if (pantType === 'jeans' && (shoesType === 'sneakers' || shoesType === 'boots')) compat += 25;
+            if (pantType === 'shorts' && shoesType === 'sneakers') compat += 20;
+            
+            // Color coordination
+            if (shoesColor === 'black' && (pantColor === 'black' || pantColor === 'navy' || pantColor === 'gray')) compat += 15;
+            if (shoesColor === 'brown' && (pantColor === 'beige' || pantColor === 'khaki' || pantColor === 'brown')) compat += 15;
+            if (shoesColor === 'white' && pantColor === 'blue') compat += 10;
+            
+            return Math.min(compat, 100);
+        }
+        
+        function calculateColorHarmony(shirtColor, pantColor, shoesColor) {
+            let harmony = 50;
+            
+            // Neutral combinations
+            const neutrals = ['black', 'white', 'gray', 'navy', 'beige', 'brown'];
+            let neutralCount = 0;
+            if (neutrals.includes(shirtColor)) neutralCount++;
+            if (neutrals.includes(pantColor)) neutralCount++;
+            if (neutrals.includes(shoesColor)) neutralCount++;
+            
+            if (neutralCount >= 2) harmony += 20;
+            
+            // Complementary colors
+            if (shirtColor === 'blue' && pantColor === 'khaki') harmony += 15;
+            if (shirtColor === 'white' && pantColor === 'navy') harmony += 15;
+            if (shirtColor === 'black' && pantColor === 'gray') harmony += 10;
+            
+            // Avoid clashing
+            if (shirtColor === pantColor && shirtColor !== 'black' && shirtColor !== 'white') harmony -= 15;
+            
+            return Math.min(Math.max(harmony, 0), 100);
+        }
+        
+        function calculateSkinToneCompatibility(skinTone, shirtColor) {
+            let compat = 60;
+            
+            switch(skinTone) {
+                case 'fair':
+                case 'light':
+                    if (['blue', 'navy', 'pink', 'gray'].includes(shirtColor)) compat += 25;
+                    if (['yellow', 'brown'].includes(shirtColor)) compat -= 10;
+                    break;
+                case 'medium':
+                case 'olive':
+                    if (['white', 'blue', 'green', 'red'].includes(shirtColor)) compat += 20;
+                    break;
+                case 'tan':
+                case 'dark':
+                case 'deep':
+                    if (['white', 'yellow', 'pink', 'blue'].includes(shirtColor)) compat += 25;
+                    if (['brown', 'black'].includes(shirtColor)) compat -= 5;
+                    break;
+            }
+            
+            return Math.min(Math.max(compat, 0), 100);
+        }
+        
+        function getCompliment(score) {
+            if (score >= 90) {
+                return {
+                    emoji: '🌟',
+                    text: 'Absolutely Stunning!',
+                    desc: 'You have exceptional fashion sense! This outfit is perfect and shows great attention to detail.',
+                    class: 'excellent'
+                };
+            } else if (score >= 80) {
+                return {
+                    emoji: '😍',
+                    text: 'Excellent Choice!',
+                    desc: 'Your outfit looks amazing! You clearly know how to dress well.',
+                    class: 'excellent'
+                };
+            } else if (score >= 70) {
+                return {
+                    emoji: '👍',
+                    text: 'Looking Good!',
+                    desc: 'Nice combination! Your outfit works well together.',
+                    class: 'good'
+                };
+            } else if (score >= 60) {
+                return {
+                    emoji: '🙂',
+                    text: 'Not Bad!',
+                    desc: 'Decent outfit choice. A few tweaks could make it even better.',
+                    class: ''
+                };
+            } else {
+                return {
+                    emoji: '💭',
+                    text: 'Needs Improvement',
+                    desc: 'This combination might not work well. Check our advice below for better results!',
+                    class: ''
+                };
+            }
+        }
+        
+        function getAdvice(shirtPantCompat, pantShoesCompat, colorHarmony, skinToneCompat, occasion) {
+            const advice = [];
+            
+            if (shirtPantCompat < 70) {
+                advice.push('Consider choosing a more formal shirt for trousers or pairing casual shirts with jeans.');
+            }
+            
+            if (pantShoesCompat < 70) {
+                advice.push('Match formal pants with formal shoes, and casual pants with sneakers or casual footwear.');
+            }
+            
+            if (colorHarmony < 65) {
+                advice.push('Try using more neutral colors (black, white, gray, navy) for better color coordination.');
+                advice.push('Avoid wearing the same color for shirt and pants unless it\'s black or white.');
+            }
+            
+            if (skinToneCompat < 70) {
+                advice.push('Choose colors that complement your skin tone - lighter skin tones look great in blues and pinks, while darker tones shine in whites and yellows.');
+            }
+            
+            // Occasion-specific advice
+            switch(occasion) {
+                case 'formal':
+                    advice.push('For formal events, stick to dress shirts, trousers, and formal shoes.');
+                    break;
+                case 'casual':
+                    advice.push('Casual occasions allow t-shirts, jeans, and sneakers for a relaxed look.');
+                    break;
+                case 'business':
+                    advice.push('Business settings require formal shirts, chinos or trousers, and leather shoes.');
+                    break;
+                case 'party':
+                    advice.push('Party outfits can be bold - try dark colors with statement pieces.');
+                    break;
+            }
+            
+            if (advice.length === 0) {
+                advice.push('Your outfit is well-coordinated! Keep up the great fashion sense.');
+                advice.push('Consider adding accessories like a watch or belt to complete the look.');
+            }
+            
+            return advice;
+        }
+        
+        function generateOutfit() {
+            const skinTone = document.getElementById('skintone').value;
+            const occasion = document.getElementById('occasion').value;
+            const shirt = document.getElementById('shirt').value;
+            const shirtColor = document.getElementById('shirt-color').value;
+            const pant = document.getElementById('pant').value;
+            const pantColor = document.getElementById('pant-color').value;
+            const shoes = document.getElementById('shoes').value;
+            const shoesColor = document.getElementById('shoes-color').value;
+            
+            if (!skinTone || !occasion || !shirt || !shirtColor || !pant || !pantColor || !shoes || !shoesColor) {
+                alert('Please fill in all fields!');
+                return;
+            }
+            
+            // Calculate compatibilities using C-style logic
+            const shirtPantCompat = calculateShirtPantCompatibility(shirt, shirtColor, pant, pantColor, occasion);
+            const pantShoesCompat = calculatePantShoesCompatibility(pant, pantColor, shoes, shoesColor);
+            const colorHarmony = calculateColorHarmony(shirtColor, pantColor, shoesColor);
+            const skinToneCompat = calculateSkinToneCompatibility(skinTone, shirtColor);
+            
+            // Calculate overall score
+            const overallScore = Math.round((shirtPantCompat + pantShoesCompat + colorHarmony + skinToneCompat) / 4);
+            
+            // Display results
+            document.getElementById('score').textContent = overallScore;
+            
+            // Update compatibility bars
+            updateCompatBar('shirt-pant-compat', shirtPantCompat);
+            updateCompatBar('pant-shoes-compat', pantShoesCompat);
+            updateCompatBar('color-harmony', colorHarmony);
+            updateCompatBar('skintone-compat', skinToneCompat);
+            
+            // Display outfit
+            document.getElementById('display-shirt').textContent = `${shirtColor.charAt(0).toUpperCase() + shirtColor.slice(1)} ${shirt.replace('-', ' ')}`;
+            document.getElementById('display-pant').textContent = `${pantColor.charAt(0).toUpperCase() + pantColor.slice(1)} ${pant.replace('-', ' ')}`;
+            document.getElementById('display-shoes').textContent = `${shoesColor.charAt(0).toUpperCase() + shoesColor.slice(1)} ${shoes.replace('-', ' ')}`;
+            
+            // Show compliment
+            const compliment = getCompliment(overallScore);
+            const complimentCard = document.getElementById('compliment');
+            complimentCard.className = 'compliment-card ' + compliment.class;
+            document.getElementById('emoji').textContent = compliment.emoji;
+            document.getElementById('compliment-text').textContent = compliment.text;
+            document.getElementById('compliment-desc').textContent = compliment.desc;
+            
+            // Show advice
+            const adviceList = getAdvice(shirtPantCompat, pantShoesCompat, colorHarmony, skinToneCompat, occasion);
+            const adviceHTML = adviceList.map(item => `<li>${item}</li>`).join('');
+            document.getElementById('advice-list').innerHTML = adviceHTML;
+            
+            // Show results
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function updateCompatBar(id, value) {
+            const bar = document.getElementById(id);
+            setTimeout(() => {
+                bar.style.width = value + '%';
+                bar.textContent = value + '%';
+                
+                // Update color based on value
+                bar.className = 'compatibility-fill';
+                if (value >= 80) {
+                    bar.classList.add('high');
+                } else if (value >= 60) {
+                    bar.classList.add('medium');
+                } else {
+                    bar.classList.add('low');
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
